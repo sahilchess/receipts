@@ -1,0 +1,19 @@
+:root {
+  --paper: #f4f0e6;
+  --ink: #141414;
+  --muted: #6d675c;
+  --rule: #d9d2c2;
+  --red: #e8452c;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.55 var(--mono);
+  -webkit-font-smoothing: antialiased;
+}
