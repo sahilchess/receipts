@@ -1,5 +1,5 @@
 const HAS_EMOJI = /\p{Extended_Pictographic}/u
-const SKIN_AND_VARIATION = /[\u{1F3FB}-\u{1F3FF}\uFE0F]/gu
+const SKIN_AND_VARIATION = /[\u{1F3FB}-\u{1F3FF}]|\uFE0F/gu
 const NOT_REALLY_EMOJI = new Set(['©', '®', '™', '‼', '⁉', '↔', '↕'])
 
 let segmenter: Intl.Segmenter | undefined
