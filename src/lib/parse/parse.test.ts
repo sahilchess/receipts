@@ -11,12 +11,13 @@ describe('whatsapp', () => {
       '[12/19/26, 9:42:10\u202fPM] Theo: hey',
       'second line',
       '\u200e[12/19/26, 9:43:00\u202fPM] Maya: \u200eimage omitted',
-      '[12/19/26, 9:44:00\u202fPM] Theo: Messages and calls are end-to-end encrypted.',
+      '[12/19/26, 9:44:00\u202fPM] The Council: Messages and calls are end-to-end encrypted.',
+      '\u200e[12/19/26, 9:45:00\u202fPM] The Council: \u200eMaya added Sam',
     ].join('\n')
     expect(looksLikeWhatsApp(text)).toBe(true)
     const chat = parseWhatsApp(text, 'WhatsApp Chat - The Council.zip')
     expect(chat.title).toBe('The Council')
-    expect(chat.messages).toHaveLength(4)
+    expect(chat.messages).toHaveLength(3)
     expect(chat.messages[0].time).toEqual(new Date(2026, 11, 19, 21, 41, 3))
     expect(chat.messages[1].text).toBe('hey\nsecond line')
     expect(chat.messages[2].media).toBe(true)

@@ -16,6 +16,8 @@ const MEDIA = [
   /\.(jpe?g|png|webp|mp4|opus|pdf|vcf)\s*\(file attached\)$/i,
 ]
 const SKIP = [
+  /end-to-end encrypted/i,
+  /^missed (voice|video|group voice|group video) call/i,
   /^this message was deleted\.?$/i,
   /^you deleted this message\.?$/i,
   /^null$/,
@@ -88,19 +90,20 @@ export function looksLikeWhatsApp(text: string): boolean {
 }
 
 export function parseWhatsApp(text: string, fileName: string): Chat {
-  const entries: { raw: RawLine; body: string[] }[] = []
+  const entries: { raw: RawLine; body: string[]; original: string }[] = []
 
   for (const original of text.split(/\r?\n/)) {
     const line = clean(original)
     const raw = matchLine(line)
-    if (raw) entries.push({ raw, body: [raw.rest] })
+    if (raw) entries.push({ raw, body: [raw.rest], original })
     else if (entries.length) entries[entries.length - 1].body.push(line)
   }
 
   const order = detectOrder(entries.map((e) => e.raw))
+  const title = titleFromFileName(fileName)
   const messages: Message[] = []
 
-  for (const { raw, body } of entries) {
+  for (const { raw, body, original } of entries) {
     const first = body[0]
     const sep = first.indexOf(': ')
     // Lines without "Name: " are system notices (someone joined, changed the icon, etc).
@@ -110,6 +113,9 @@ export function parseWhatsApp(text: string, fileName: string): Chat {
     if (SKIP.some((r) => r.test(text))) continue
 
     const media = MEDIA.some((r) => r.test(text))
+    // iPhone exports post group notices ("Maya added Theo") under the group's own name, marked with
+    // an invisible left-to-right mark. In a 1:1 chat the title is the other person, so check both.
+    if (author === title && !media && original.includes(': \u200e')) continue
     messages.push({
       authorId: author,
       author,
@@ -121,7 +127,7 @@ export function parseWhatsApp(text: string, fileName: string): Chat {
   }
 
   return {
-    title: titleFromFileName(fileName),
+    title,
     platform: 'whatsapp',
     messages,
     hasReactions: false,
